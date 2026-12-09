@@ -6523,7 +6523,7 @@ try{
     const loc=p.lat+','+p.lon;
     const url='https://weather.visualcrossing.com/VisualCrossingWebServices/rest/services/timeline/'
       +encodeURIComponent(loc)
-      +'?unitGroup=us&include=days&elements=datetime,tempmax,tempmin,precipprob,conditions,icon'
+      +'?unitGroup=us&include=days&elements=datetime,tempmax,tempmin,precipprob,conditions,description,icon'
       +'&contentType=json&key='+encodeURIComponent(key);
     const resp=await fetch(url,{cache:'no-store'});
     if(!resp.ok)throw new Error('Visual Crossing '+resp.status);
@@ -6532,7 +6532,7 @@ try{
     if(!days.length)throw new Error('No Visual Crossing forecast');
     return days.slice(0,5).map((d,i)=>({
       label:(i===0?'TODAY · ':i===1?'TOMORROW · ':'')+fmtDate(d.datetime),
-      condition:(d.conditions||'Forecast available')+(d.precipprob==null?'':' · RAIN '+Math.round(d.precipprob)+'%'),
+      condition:(function(){const narrative=String(d.description||'').trim();if(narrative)return narrative.replace(/\\s+/g,' ').replace(/([.!?])\\s*$/,'$1')+( /[.!?]$/.test(narrative)?'':'.');const base=String(d.conditions||'Forecast available');const rain=d.precipprob==null?'':Math.round(d.precipprob)+'% chance of rain';return rain?base+'. '+rain+' chance of rain.':base+'.';})()+(d.precipprob==null?'':' · RAIN '+Math.round(d.precipprob)+'%'),
       high:(d.tempmax==null?'—':Math.round(d.tempmax)+'°F'),
       low:(d.tempmin==null?'—':Math.round(d.tempmin)+'°F')
     }));

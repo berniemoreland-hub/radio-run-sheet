@@ -3040,13 +3040,12 @@ body:-webkit-full-screen #workspace{
   overflow:hidden !important;
 }
 
-/* BUILD-192: CAY Country Weather widget one size smaller horizontally only.
-   Width 540px -> 360px; vertical height remains exactly 137px. */
+/* BUILD-200: Weather and On-Air Copy Reader equal widths; combined row footprint unchanged. */
 #workspace.cay-split-mode #cayWeatherWindow{
-  flex:0 0 360px !important;
-  width:360px !important;
-  min-width:360px !important;
-  max-width:360px !important;
+  flex:0 0 300px !important;
+  width:300px !important;
+  min-width:300px !important;
+  max-width:300px !important;
   height:137px !important;
   min-height:137px !important;
   max-height:137px !important;
@@ -3134,14 +3133,13 @@ body:-webkit-full-screen #workspace{
   resize:none !important;
 }
 
-/* BUILD-192: force the Stingray Media widget to visibly render at 240px wide.
-   Previous inner min-width rules were preventing the widget from appearing reduced. */
+/* BUILD-200: On-Air Copy Reader matches Weather at 300px wide. */
 #topWidgetRow #cayFeed,
 #workspace.cay-split-mode #topWidgetRow #cayFeed{
-  flex:0 0 240px !important;
-  width:240px !important;
-  min-width:240px !important;
-  max-width:240px !important;
+  flex:0 0 300px !important;
+  width:300px !important;
+  min-width:300px !important;
+  max-width:300px !important;
   height:137px !important;
   min-height:137px !important;
   max-height:137px !important;

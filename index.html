@@ -6406,7 +6406,7 @@ try{
   const weatherPlaces={
     cincinnati:{name:'Cincinnati, OH',lat:39.1031,lon:-84.5120},
     dallas:{name:'Dallas, TX',lat:32.7767,lon:-96.7970},
-    cayman:{name:'Cayman Brac, Cayman Islands',lat:19.6900,lon:-79.8828}
+    cayman:{name:'Grand Cayman, Cayman Islands',lat:19.2866,lon:-81.3744}
   };
   function fmtDate(iso){
     const d=new Date(iso+'T12:00:00');
@@ -6550,7 +6550,7 @@ try{
       const days=await getVisualCrossingForecast(placeKey);
       return {days,source:'VISUAL CROSSING'};
     }catch(err){
-      console.warn('Visual Crossing unavailable for Cayman Brac; using Open-Meteo fallback.',err);
+      console.warn('Visual Crossing unavailable for Grand Cayman; using Open-Meteo fallback.',err);
       return {days:await getOpenMeteoForecast(placeKey),source:'OPEN-METEO FALLBACK'};
     }
   }

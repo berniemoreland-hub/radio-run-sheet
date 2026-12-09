@@ -3757,7 +3757,7 @@ html:-webkit-full-screen body > #app{
 const $=s=>document.querySelector(s);
 const home=$('#home'),workspace=$('#workspace'),columns=$('#columns'),showDate=$('#showDate');
 const sponsorTools=$('#sponsorTools'),message=$('#message'),cayFeed=$('#cayFeed'),cayFeedItems=null,cayFeedStatus=null;
-const CAY_FEED_URL='https://stingraymedia.com/preps/caycountry-93-5/feed/';
+const CAY_FEED_URL='https://stingraypreps.com/preps/caycountry-93-5/feed/';
 const CAY_EMBEDDED_COPY=[
 {title:'NFL RUNDOWN',date:'Every Tuesday at 8:05 AM',copy:'Check out the NFL Rundown — from the players to the playoffs, from the field to the fence.\n\n93.5 CayCountry presents the NFL Rundown every Tuesday at 8:05 AM, brought to you by Lloyds Smokehouse and Grill.',link:'https://stingraymedia.com/prep/nfl-rundown/'},
 {title:'PREMIER LEAGUE REPORT',date:'Read once per shift · Monday & Friday 8:05 AM',copy:'The Premier League is on — and what better way to bring it to you!\n\nJoin 93.5 CayCountry Monday and Friday at 8:05 AM for the Premier League Football Preview: a look at vital football news ahead of the weekend, and a review of the best action on Monday.\n\nThe Premier League Football Preview is brought to you by Elite Marble and Granite.',link:'https://stingraymedia.com/prep/premier-league-report/'},
@@ -4119,6 +4119,31 @@ async function loadCayFeed(force=false){
  // can replace the bundled version. If browser CORS blocks the request, the
  // complete bundled copy remains available.
  const posts=bundledPosts.map((p,i)=>({...p,id:String(i)}));
+ // Prefer the official CayCountry PREPS RSS feed; bundled posts remain the offline fallback.
+ let rssLoaded=false;
+ try{
+   const feedResponse=await fetch(CAY_FEED_URL+(CAY_FEED_URL.includes('?')?'&':'?')+'_='+Date.now(),{cache:'no-store'});
+   if(!feedResponse.ok)throw new Error('PREPS RSS '+feedResponse.status);
+   const xmlText=await feedResponse.text();
+   const xml=new DOMParser().parseFromString(xmlText,'application/xml');
+   if(xml.querySelector('parsererror'))throw new Error('PREPS RSS returned invalid XML');
+   const items=Array.from(xml.getElementsByTagName('item'));
+   const entries=items.length?items:Array.from(xml.getElementsByTagNameNS('*','entry'));
+   const rssPosts=entries.map((node,i)=>{
+     const getText=(name)=>{
+       const el=node.getElementsByTagName(name)[0]||node.getElementsByTagNameNS('*',name.split(':').pop())[0];
+       return el?(el.textContent||'').trim():'';
+     };
+     const title=getText('title')||('CAY Country Prep '+(i+1));
+     const linkNode=node.getElementsByTagName('link')[0]||node.getElementsByTagNameNS('*','link')[0];
+     const link=(linkNode&&(linkNode.getAttribute('href')||linkNode.textContent)||'').trim();
+     const rawCopy=getText('content:encoded')||getText('content')||getText('description')||getText('summary');
+     const copy=stripSiteChrome(rawCopy)||'Open the original prep item for the complete copy.';
+     const date=getText('pubDate')||getText('published')||getText('updated');
+     return {id:'rss-'+i,title,url:link||CAY_FEED_URL,copy,date,live:true};
+   }).filter(p=>p.title&&p.url);
+   if(rssPosts.length){posts.splice(0,posts.length,...rssPosts);rssLoaded=true;}
+ }catch(feedError){console.warn('CayCountry PREPS RSS unavailable; using bundled copy.',feedError);}
  if(force || !window.cayLiveRefreshAttempted){
    window.cayLiveRefreshAttempted=true;
    await Promise.all(posts.map(async p=>{
@@ -4157,9 +4182,11 @@ async function loadCayFeed(force=false){
  showSelected();
 
  const liveCount=posts.filter(p=>p.live).length;
- status.textContent=liveCount
-   ? 'Stingray prep loaded. Full post information refreshed from '+liveCount+' live page'+(liveCount===1?'':'s')+'.'
-   : 'Complete Stingray prep information loaded from the bundled copy. Refresh Copy will try the live pages again.';
+ status.textContent=rssLoaded
+   ? 'Latest posts loaded from the CayCountry PREPS RSS feed. Select a post to read its available copy.'
+   : (liveCount
+     ? 'PREPS feed unavailable. Bundled Stingray prep loaded; '+liveCount+' live page'+(liveCount===1?' was':'s were')+' refreshed.'
+     : 'PREPS feed unavailable. Complete bundled Stingray prep is shown as a fallback. Refresh Copy will try again.');
 }
 function normalizeSelectedDate(show,dateValue){
   const cfg=configs[show]||configs['ww1'];
